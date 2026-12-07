@@ -1,9 +1,9 @@
 class Plant:
     def __init__(self, name: str, age: int,
                  height: float) -> None:
-        self._name = name
-        self._height = 0
-        self._age = 0
+        self._name: str = name
+        self._height: float = 0
+        self._age: int = 0
         self.set_height(height, True)
         self.set_age(age, True)
 

@@ -1,10 +1,10 @@
 class Plant:
     def __init__(self, name: str, age: int,
                  height: float) -> None:
-        self._name = name
+        self._name: str = name
         if (height < 0):
             print("Height cannot be negative")
-            self._height = 0
+            self._height: float = 0
         else:
             self._height = height
 
@@ -57,7 +57,7 @@ class Plant:
 
 if __name__ == '__main__':
     print("=== Garden security system ===")
-    rose: Plant = Plant("rose", 10, 15)
+    rose: Plant = Plant("rose", 10, 15.0)
     rose.show()
     rose.set_height(25)
     rose.get_height()

@@ -25,9 +25,9 @@ class Plant:
     def __init__(self, name: str, age: int,
                  height: float) -> None:
         self._stats = self.Stats()
-        self._name = name
-        self._height = 0
-        self._age = 0
+        self._name: str = name
+        self._height: float = 0
+        self._age: int = 0
         self.set_age(age, silent=True)
         self.set_height(height, silent=True)
 
@@ -179,7 +179,7 @@ if __name__ == '__main__':
     flower.show()
     display_statistic(flower)
     flower.bloom()
-    flower.grow(3.8)
+    flower.grow(3)  # 3.8
     flower.show()
     display_statistic(flower)
     print("\n=== Tree")
@@ -199,7 +199,7 @@ if __name__ == '__main__':
 
     sunflower.show()
     sunflower.bloom()
-    sunflower.grow(14.3)
+    sunflower.grow(14)  # 14.3
     sunflower.show()
     display_statistic(sunflower)
 
