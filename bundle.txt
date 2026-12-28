@@ -1,0 +1,484 @@
+=== TREE ===
+battle.py
+capacitor.py
+ex0/__init__.py
+ex0/creature_factory.py
+ex1/__init__.py
+ex1/creature_capabilities.py
+ex2/__init__.py
+ex2/abstract_strategy.py
+tournament.py
+
+=== battle.py ===
+from ex0 import AquaFactory, FlameFactory
+from ex0.creature_factory import CreatureFactory, Creature
+
+
+def test_creature_factory(obj: CreatureFactory) -> None:
+    print("Testing factory")
+    base: Creature = obj.create_base()
+    evol: Creature = obj.create_evolved()
+    print(base.describe())
+    print(base.attack())
+    print(evol.describe())
+    print(evol.attack())
+
+
+def test_creature_battle(creature1: CreatureFactory,
+                         creature2: CreatureFactory) -> None:
+    print("Testing battle")
+    base1: Creature = creature1.create_base()
+    base2: Creature = creature2.create_base()
+    print(base1.describe())
+    print(" vs. ")
+    print(base2.describe())
+    print(" fight! ")
+    print(base1.attack())
+    print(base2.attack())
+
+
+if __name__ == "__main__":
+    try:
+        flamefactory: CreatureFactory = FlameFactory()
+        aquafactory: CreatureFactory = AquaFactory()
+        test_creature_factory(flamefactory)
+        print()
+        test_creature_factory(aquafactory)
+        print()
+        test_creature_battle(flamefactory, aquafactory)
+    except Exception as e:
+        print(f"Got exception: {e}")
+
+=== capacitor.py ===
+from ex1 import HealingCreatureFactory, TransformCreatureFactory
+from ex1.creature_capabilities import (
+        Creature,
+        HealCapability,
+        TransformCapability
+    )
+
+
+def testing_healing_factory(obj: HealingCreatureFactory) -> None:
+    print("Testing Creature with healing capability")
+    base: Creature = obj.create_base()
+    evol: Creature = obj.create_evolved()
+    print(" base: ")
+    print(base.describe())
+    print(base.attack())
+    if isinstance(base, HealCapability):
+        print(base.heal())
+    print(" evolved: ")
+    print(evol.describe())
+    print(evol.attack())
+    if isinstance(evol, HealCapability):
+        print(evol.heal())
+
+
+def testing_transform_factory(obj: TransformCreatureFactory) -> None:
+    print("Testing Creature with transform capability")
+    base: Creature = obj.create_base()
+    evol: Creature = obj.create_evolved()
+    print(" base: ")
+    print(base.describe())
+    print(base.attack())
+    if isinstance(base, TransformCapability):
+        print(base.transform())
+    print(base.attack())
+    if isinstance(base, TransformCapability):
+        print(base.revert())
+    print(" evolved: ")
+    print(evol.describe())
+    print(evol.attack())
+    if isinstance(evol, TransformCapability):
+        print(evol.transform())
+    print(evol.attack())
+    if isinstance(evol, TransformCapability):
+        print(evol.revert())
+
+
+if __name__ == "__main__":
+    try:
+        healing_factory: HealingCreatureFactory = HealingCreatureFactory()
+        transform_factory: TransformCreatureFactory = (
+                TransformCreatureFactory()
+            )
+        testing_healing_factory(healing_factory)
+        print()
+        testing_transform_factory(transform_factory)
+    except Exception as e:
+        print(f"Got exception: {e}")
+
+=== ex0/__init__.py ===
+from .creature_factory import AquaFactory, FlameFactory
+
+__all__ = ["AquaFactory", "FlameFactory"]
+
+=== ex0/creature_factory.py ===
+from abc import ABC, abstractmethod
+
+
+class Creature(ABC):
+
+    def __init__(self, creature_name: str, creature_type: str) -> None:
+        self._creature_name: str = creature_name
+        self._creature_type: str = creature_type
+
+    @abstractmethod
+    def attack(self) -> str:
+        pass
+
+    def describe(self) -> str:
+        return (f"{self._creature_name} is a "
+                f"{self._creature_type} type Creature")
+
+
+class CreatureFactory(ABC):
+    @abstractmethod
+    def create_base(self) -> Creature:
+        pass
+
+    @abstractmethod
+    def create_evolved(self) -> Creature:
+        pass
+
+
+class Flameling(Creature):
+
+    def __init__(self) -> None:
+        super().__init__("Flameling", "Fire")
+
+    def attack(self) -> str:
+        return f"{self._creature_name} uses Ember!"
+
+
+class Pyrodon(Creature):
+
+    def __init__(self) -> None:
+        super().__init__("Pyrodon", "Fire/Flying")
+
+    def attack(self) -> str:
+        return f"{self._creature_name} uses Flamethrower!"
+
+
+class Aquabub(Creature):
+
+    def __init__(self) -> None:
+        super().__init__("Aquabub", "Water")
+
+    def attack(self) -> str:
+        return f"{self._creature_name} uses Water Gun!"
+
+
+class Torragon(Creature):
+
+    def __init__(self) -> None:
+        super().__init__("Torragon", "Water")
+
+    def attack(self) -> str:
+        return f"{self._creature_name} uses Hydro Pump!"
+
+
+class FlameFactory(CreatureFactory):
+
+    def create_base(self) -> Creature:
+        return Flameling()
+
+    def create_evolved(self) -> Creature:
+        return Pyrodon()
+
+
+class AquaFactory(CreatureFactory):
+
+    def create_base(self) -> Creature:
+        return Aquabub()
+
+    def create_evolved(self) -> Creature:
+        return Torragon()
+
+
+if __name__ == "__main__":
+    instance: Creature = Flameling()
+    print(instance.describe())
+
+=== ex1/__init__.py ===
+from .creature_capabilities import (
+        HealingCreatureFactory,
+        TransformCreatureFactory
+    )
+
+__all__ = ["HealingCreatureFactory", "TransformCreatureFactory"]
+
+=== ex1/creature_capabilities.py ===
+from ex0.creature_factory import Creature, CreatureFactory
+from abc import ABC, abstractmethod
+
+
+class HealCapability(ABC):
+
+    @abstractmethod
+    def heal(self) -> str:
+        pass
+
+
+class TransformCapability(ABC):
+
+    def __init__(self) -> None:
+        self._state: bool = False
+
+    @abstractmethod
+    def transform(self) -> str:
+        pass
+
+    @abstractmethod
+    def revert(self) -> str:
+        pass
+
+
+class Sproutling(Creature, HealCapability):
+
+    def __init__(self) -> None:
+        super().__init__("Sproutling", "Grass")
+
+    def attack(self) -> str:
+        return f"{self._creature_name} uses Vine Whip!"
+
+    def heal(self) -> str:
+        return f"{self._creature_name} heals itself for a small amount"
+
+
+class Bloomelle(Creature, HealCapability):
+    def __init__(self) -> None:
+        super().__init__(
+            "Bloomelle", " Grass/Fairy"
+        )
+
+    def attack(self) -> str:
+        return f"{self._creature_name} uses Petal Dance!"
+
+    def heal(self) -> str:
+        return (
+                f"{self._creature_name} heals itself "
+                "and others for a large amount"
+            )
+
+
+class Shiftling(Creature, TransformCapability):
+
+    def __init__(self) -> None:
+        super().__init__("Shiftling", "Normal")
+        TransformCapability.__init__(self)
+
+    def attack(self) -> str:
+        if self._state:
+            return f"{self._creature_name}  performs a boosted strike!"
+        return f"{self._creature_name} attacks normally."
+
+    def transform(self) -> str:
+        self._state = True
+        return f"{self._creature_name} shifts into a sharper form!"
+
+    def revert(self) -> str:
+        self._state = False
+        return f"{self._creature_name}  returns to normal."
+
+
+class Morphagon(Creature, TransformCapability):
+
+    def __init__(self) -> None:
+        super().__init__(
+            "Morphagon", "Normal/Dragon"
+        )
+        TransformCapability.__init__(self)
+
+    def attack(self) -> str:
+        if self._state:
+            return (
+                f"{self._creature_name} unleashes "
+                "a devastating morph strike!"
+            )
+        return f"{self._creature_name} attacks normally."
+
+    def transform(self) -> str:
+        self._state = True
+        return f"{self._creature_name} morphs into a dragonic battle form!"
+
+    def revert(self) -> str:
+        self._state = False
+        return f"{self._creature_name} stabilizes its form."
+
+
+class HealingCreatureFactory(CreatureFactory):
+
+    def create_base(self) -> Creature:
+        return Sproutling()
+
+    def create_evolved(self) -> Creature:
+        return Bloomelle()
+
+
+class TransformCreatureFactory(CreatureFactory):
+
+    def create_base(self) -> Creature:
+        return Shiftling()
+
+    def create_evolved(self) -> Creature:
+        return Morphagon()
+
+=== ex2/__init__.py ===
+from .abstract_strategy import (
+        NormalStrategy,
+        AggressiveStrategy,
+        DefensiveStrategy
+    )
+
+
+__all__ = ["NormalStrategy", "AggressiveStrategy", "DefensiveStrategy"]
+
+=== ex2/abstract_strategy.py ===
+from ex1.creature_capabilities import TransformCapability, HealCapability
+from ex0.creature_factory import Creature
+from abc import ABC, abstractmethod
+from typing import Any
+
+
+class BattleStrategy(ABC):
+
+    @abstractmethod
+    def is_valid(self, creature: Creature) -> bool:
+        pass
+
+    @abstractmethod
+    def act(self, creature: Creature) -> Any:
+        pass
+
+
+class NormalStrategy(BattleStrategy):
+
+    def is_valid(self, creature: Creature) -> bool:
+
+        if isinstance(creature, Creature):
+            return True
+        return False
+
+    def act(self, creature: Creature) -> list[str]:
+        if not self.is_valid(creature):
+            raise Exception(
+                f"Invalid creature '{creature.__class__.__name__}' "
+                f"for '{self.__class__.__name__}'"
+            )
+        return [creature.attack()]
+
+
+class AggressiveStrategy(BattleStrategy):
+
+    def is_valid(self, creature: Creature) -> bool:
+        if isinstance(creature, TransformCapability):
+            return True
+        return False
+
+    def act(self, creature: Creature) -> list[str] | None:
+        if not self.is_valid(creature):
+            raise Exception(
+                f"Invalid creature '{creature.__class__.__name__}' "
+                f"for '{self.__class__.__name__}'"
+            )
+        if isinstance(creature, TransformCapability):
+            return [creature.transform(), creature.attack(), creature.revert()]
+        return None
+
+
+class DefensiveStrategy(BattleStrategy):
+
+    def is_valid(self, creature: Creature) -> bool:
+        if isinstance(creature, HealCapability):
+            return True
+        return False
+
+    def act(self, creature: Creature) -> list[str] | None:
+        if not self.is_valid(creature):
+            raise Exception(
+                f"Invalid creature '{creature.__class__.__name__}' "
+                f"for '{self.__class__.__name__}'"
+            )
+        if isinstance(creature, HealCapability):
+            return [creature.attack(), creature.heal()]
+        return None
+
+=== tournament.py ===
+from ex0 import FlameFactory
+from ex1 import HealingCreatureFactory, TransformCreatureFactory
+from ex2.abstract_strategy import BattleStrategy
+from ex0.creature_factory import CreatureFactory, AquaFactory
+from ex2 import NormalStrategy, AggressiveStrategy, DefensiveStrategy
+
+
+def battle(opponents: list[tuple[CreatureFactory, BattleStrategy]]) -> None:
+    print("*** Tournament ***")
+    print(f"{len(opponents)} opponents involved")
+    print()
+    for i in range(len(opponents)):
+        for j in range(i + 1, len(opponents)):
+            factory1, start1 = opponents[i]
+            factory2, start2 = opponents[j]
+            c1 = factory1.create_base()
+            c2 = factory2.create_base()
+            print()
+            print("* Battle *")
+            print(c1.describe())
+            print(" vs. ")
+            print(c2.describe())
+            print(" now fight!")
+            try:
+                for line in start1.act(c1):
+                    print(line)
+                for line in start2.act(c2):
+                    print(line)
+            except Exception as e:
+                print(f"Battle error, aborting tournament: {e}")
+                return
+
+
+if __name__ == '__main__':
+    try:
+        flame_factory: CreatureFactory = FlameFactory()
+        healing_factory: CreatureFactory = HealingCreatureFactory()
+        transform_factory: CreatureFactory = TransformCreatureFactory()
+        aqua_factory: CreatureFactory = AquaFactory()
+        normal_strat: BattleStrategy = NormalStrategy()
+        aggressive_strat: BattleStrategy = AggressiveStrategy()
+        defense_strat: BattleStrategy = DefensiveStrategy()
+        print("Tournament 0 (basic)")
+        print("[ (Flameling+Normal), (Healing+Defensive) ]")
+        tournamnt0: list[tuple[CreatureFactory, BattleStrategy]] = [
+            (flame_factory, normal_strat),
+            (healing_factory, defense_strat)
+        ]
+        battle(tournamnt0)
+
+        print()
+        print("Tournament 1 (error)")
+        print("[ (Flameling+Aggressive), (Healing+Defensive) ]")
+        tournamnt1: list[tuple[CreatureFactory, BattleStrategy]] = [
+            (flame_factory, aggressive_strat),
+            (healing_factory, defense_strat)
+        ]
+
+        battle(tournamnt1)
+
+        print()
+
+        print("Tournament 2 (multiple)")
+        print(
+            "[ (Aquabub+Normal), (Healing+Defensive), (Transform+Aggressive) ]"
+        )
+
+        tournamnt2: list[tuple[CreatureFactory, BattleStrategy]] = [
+            (aqua_factory, normal_strat),
+            (healing_factory, defense_strat),
+            (transform_factory, aggressive_strat)
+        ]
+
+        battle(tournamnt2)
+    except Exception as e:
+        print(f"Error Has accured: {e}")
+
