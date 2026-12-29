@@ -1,0 +1,17 @@
+[project]
+name = "ex1"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "hhdili"}
+]
+requires-python = ">=3.10"
+dependencies = [
+    "matplotlib (>=3.10,<3.11)",
+    "requests (>=2.3,<3.4)",
+    "pandas (>=2.3,<3.4)",
+    "numpy (>=2.0,<2.3)"
+]
+
+[tool.poetry]
+package-mode = false
