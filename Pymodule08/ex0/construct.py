@@ -1,5 +1,6 @@
 import sys
 import os
+import site
 
 
 if __name__ == "__main__":
@@ -7,6 +8,7 @@ if __name__ == "__main__":
     venv_path: str = sys.prefix
     base_env_path: str = sys.base_prefix
     venv_dir_name: str = os.path.basename(venv_path)
+    pkg_path: str = site.getsitepackages()[0]
     if venv_path != base_env_path:
         print()
         print("MATRIX STATUS: Welcome to the construct")
@@ -20,7 +22,7 @@ if __name__ == "__main__":
         print("the global system.")
         print()
         print("Package installation path:")
-        print(sys.path[-1])
+        print(pkg_path)
     else:
         print("MATRIX STATUS:  You're still plugged in")
         print()
