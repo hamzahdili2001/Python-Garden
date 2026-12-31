@@ -4,7 +4,7 @@ import sys
 import os
 
 
-def validate_config(config: dict[str, str | None]) -> None:
+def validate_config() -> None:
     env_vars: dict[str, str] = {
         "mode": "MATRIX_MODE",
         "database": "DATABASE_URL",
@@ -12,28 +12,21 @@ def validate_config(config: dict[str, str | None]) -> None:
         "Log Level": "LOG_LEVEL",
         "Zion Network": "ZION_ENDPOINT"
     }
-    if len(config) == len(env_vars):
-        for name, env_name in env_vars.items():
-            try:
-                if os.environ[env_name]:
-                    print(f"{name}: {os.getenv(env_name)}")
-            except Exception as e:
-                print(f"[Warning] {e}: does not exist")
-                break
-    else:
-        print("[Error] environment variables does not match")
+    for name, key in env_vars.items():
+        value = os.getenv(key)
+        if not value:
+            print(f"[Warning] {key} is missingWarning {key} is missing")
+        elif key in ("DATABASE_URL", "API_KEY"):
+            print(f"{name}: configured")
+        else:
+            print(f"{name}: {value}")
 
 
 def load_env() -> None:
     from dotenv import load_dotenv, dotenv_values
-    loaded: bool = load_dotenv()
-    print()
-    if loaded:
-        print("Configuration loaded:")
-        config = dotenv_values(".env")
-        validate_config(config)
-    else:
-        print("[Error] no environment variable found")
+    load_dotenv()
+    print("Configuration loaded:")
+    validate_config()
 
 
 if __name__ == "__main__":
